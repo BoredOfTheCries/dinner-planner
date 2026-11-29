@@ -57,7 +57,7 @@
 <body>
 <main>
   <h1>Dinner planner</h1>
-  <p class="sub">Six dinners, one shopping list. Runs only on this laptop, no AI.</p>
+  <p class="sub">Six dinners, one shopping list. Runs in your browser. No AI, nothing is uploaded.</p>
 
   <section class="panel noprint" aria-labelledby="cheapH">
     <strong id="cheapH">What meat is cheap this week?</strong>
@@ -78,15 +78,2509 @@
     <div class="panel" id="shopping"></div>
 
     <div class="noprint">
-      <h2>Send it</h2>
-      <button class="primary" id="emailBtn">Email us the plan and list</button>
-      <button class="ghost" id="previewBtn">Preview only</button>
+      <h2>Send it to your fiancée</h2>
+      <button class="primary" id="shareBtn">Share this week</button>
+      <button class="ghost" id="copyBtn">Copy shopping list</button>
       <button class="ghost" id="printBtn">Print</button>
       <div class="msg" id="emailMsg" role="status"></div>
     </div>
   </div>
 </main>
 
+<script>
+// Runs the planner entirely in the browser. build.js fills in RECIPES_ALL with recipes.json.
+(function () {
+  "use strict";
+  const RECIPES_ALL = [
+ {
+  "id": "meatballs-pasta",
+  "name": "Mince meatballs in tomato sauce with wholewheat pasta",
+  "base": "tomato",
+  "meat": "mince",
+  "pans": 2,
+  "kcal": 690,
+  "protein": 40,
+  "veg": 1,
+  "batch": true,
+  "ingredients": [
+   [
+    "Beef mince",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Breadcrumbs",
+    40,
+    "g",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Wholewheat pasta",
+    180,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Chopped tomatoes",
+    2,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Tomato puree",
+    1,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Mixed herbs",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Fry finely diced onion and garlic in a little oil for 5 min, add tomatoes, puree and herbs, simmer 15 min.",
+  "steps": [
+   "Mix mince with breadcrumbs, roll into about 12 balls, air fry at 200C for 10-12 min.",
+   "Boil pasta, drain, toss with sauce and meatballs, stir through spinach."
+  ]
+ },
+ {
+  "id": "sausage-pasta-tomato",
+  "name": "One-pan sausage and pepper pasta in tomato sauce",
+  "base": "tomato",
+  "meat": "sausage",
+  "pans": 1,
+  "kcal": 720,
+  "protein": 32,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Wholewheat pasta",
+    180,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Chopped tomatoes",
+    2,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Tomato puree",
+    1,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Mixed herbs",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Peppers",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add tomatoes, puree and herbs.",
+  "steps": [
+   "Brown sliced sausages and chopped pepper in a large pan.",
+   "Add sauce plus 300ml water and the dry pasta; simmer 12 min, stirring, until the pasta is cooked in the sauce. Stir in spinach at the end."
+  ]
+ },
+ {
+  "id": "gnocchi-sausage-tomato",
+  "name": "Gnocchi with tomato sauce and sausage",
+  "base": "tomato",
+  "meat": "sausage",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 30,
+  "veg": 1,
+  "batch": true,
+  "ingredients": [
+   [
+    "Gnocchi",
+    500,
+    "g",
+    "Chilled"
+   ],
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Chopped tomatoes",
+    2,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Mixed herbs",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add tomatoes and herbs, simmer 15 min.",
+  "steps": [
+   "Squeeze sausage meat from skins into chunks and brown in a large pan.",
+   "Add sauce and gnocchi, simmer 5-6 min, stir in spinach."
+  ]
+ },
+ {
+  "id": "chilli-con-carne",
+  "name": "Chilli con carne with beans and rice",
+  "base": "tomato",
+  "meat": "mince",
+  "pans": 1,
+  "kcal": 650,
+  "protein": 42,
+  "veg": 2,
+  "weight": 1.6,
+  "batch": true,
+  "ingredients": [
+   [
+    "Beef mince",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Kidney beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Chopped tomatoes",
+    2,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Tomato puree",
+    1,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Peppers",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Chilli powder",
+    2,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Ground cumin",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add spices, tomatoes and puree.",
+  "steps": [
+   "Brown the mince with chopped pepper in a large pan, add the sauce and drained kidney beans, simmer 25 min. Stir in spinach at the end.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "chicken-parmo",
+  "name": "Air fryer chicken parmo with wedges and broccoli",
+  "base": "tomato",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 690,
+  "protein": 55,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    350,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Breadcrumbs",
+    60,
+    "g",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Plain flour",
+    30,
+    "g",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Eggs",
+    1,
+    "each",
+    "Chilled"
+   ],
+   [
+    "Chopped tomatoes",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Garlic",
+    1,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Cheddar",
+    100,
+    "g",
+    "Chilled"
+   ],
+   [
+    "Potatoes",
+    500,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Broccoli",
+    200,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Simmer tomatoes and crushed garlic for 10 min until thick.",
+  "steps": [
+   "Flatten chicken, coat in flour, beaten egg, then breadcrumbs. Air fry at 190C for 14 min with potato wedges (start the wedges 10 min earlier).",
+   "Top chicken with sauce and cheese, air fry 3 more min. Steam broccoli."
+  ]
+ },
+ {
+  "id": "butter-beans-tomato",
+  "name": "Butter beans in tomato sauce with wholemeal toast",
+  "base": "tomato",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 520,
+  "protein": 24,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Butter beans",
+    2,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Chopped tomatoes",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Smoked paprika",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Wholemeal bread",
+    4,
+    "slice",
+    "Bakery"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add paprika and tomatoes, simmer 10 min.",
+  "steps": [
+   "Add drained butter beans, simmer 8 min, wilt in spinach.",
+   "Serve with wholemeal toast."
+  ]
+ },
+ {
+  "id": "chicken-katsu",
+  "name": "Chicken katsu curry (gravy-granule sauce) with rice",
+  "base": "katsu",
+  "meat": "chicken",
+  "pans": 2,
+  "kcal": 740,
+  "protein": 48,
+  "veg": 1,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    350,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Panko breadcrumbs",
+    60,
+    "g",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Plain flour",
+    30,
+    "g",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Eggs",
+    1,
+    "each",
+    "Chilled"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Gravy granules",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Curry powder",
+    2,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    1,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Soy sauce",
+    1,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Cucumber",
+    1,
+    "each",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, stir in curry powder, gravy granules, soy and 350ml boiling water, simmer until thick.",
+  "steps": [
+   "Flour, egg and panko-coat the chicken, air fry at 200C for 12-15 min.",
+   "Cook rice, slice chicken, serve with sauce and cucumber."
+  ]
+ },
+ {
+  "id": "goujon-katsu",
+  "name": "Chicken goujon katsu curry (shortcut)",
+  "base": "katsu",
+  "meat": "chicken",
+  "pans": 2,
+  "kcal": 780,
+  "protein": 36,
+  "veg": 1,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken goujons",
+    300,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Gravy granules",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Curry powder",
+    2,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    1,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Soy sauce",
+    1,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Broccoli",
+    150,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, stir in curry powder, gravy granules, soy and 350ml boiling water, simmer until thick.",
+  "steps": [
+   "Air fry goujons following the pack (about 12 min at 200C).",
+   "Cook rice with the peas, steam carrots and broccoli, serve with sauce."
+  ]
+ },
+ {
+  "id": "pesto-pasta-chicken",
+  "name": "Pesto pasta with chicken, broccoli and cherry tomatoes",
+  "base": "pesto",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 50,
+  "veg": 2,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken breast",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Wholewheat pasta",
+    180,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Green pesto",
+    4,
+    "tbsp",
+    "Tins & Jars"
+   ],
+   [
+    "Broccoli",
+    200,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Cherry tomatoes",
+    150,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Parmesan",
+    20,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "steps": [
+   "Pan fry diced chicken 8-10 min until cooked through.",
+   "Boil pasta, adding the broccoli for the last 3 min. Drain, toss with chicken, pesto and halved tomatoes, top with parmesan."
+  ]
+ },
+ {
+  "id": "pesto-gnocchi-veg",
+  "name": "Pesto gnocchi with courgette, peas and cherry tomatoes",
+  "base": "pesto",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 640,
+  "protein": 20,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Gnocchi",
+    500,
+    "g",
+    "Chilled"
+   ],
+   [
+    "Green pesto",
+    4,
+    "tbsp",
+    "Tins & Jars"
+   ],
+   [
+    "Courgette",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Cherry tomatoes",
+    150,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Parmesan",
+    20,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "steps": [
+   "Pan fry gnocchi in a little oil until golden, add sliced courgette 4 min.",
+   "Add peas, tomatoes and pesto, warm through, top with parmesan."
+  ]
+ },
+ {
+  "id": "chicken-curry",
+  "name": "Indian-style chicken curry with rice",
+  "base": "curry",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 50,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    350,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Coconut milk",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Curry paste",
+    3,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    3,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "sauce_step": "Fry finely diced onions and garlic 6 min, stir in curry paste 1 min, add coconut milk and simmer 10 min (freezes well).",
+  "steps": [
+   "Add diced chicken to the sauce, simmer 12 min, stir in spinach.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "chickpea-spinach-curry",
+  "name": "Potato, chickpea and spinach curry",
+  "base": "curry",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 640,
+  "protein": 22,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chickpeas",
+    2,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Potatoes",
+    300,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Coconut milk",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Curry paste",
+    3,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    3,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Baby spinach",
+    150,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "sauce_step": "Fry finely diced onions and garlic 6 min, stir in curry paste 1 min, add coconut milk and simmer 10 min (freezes well).",
+  "steps": [
+   "Add cubed potato and 100ml water, simmer 15 min, then add drained chickpeas and spinach for 5 min.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "sausage-broccoli-potatoes",
+  "name": "Sausage, broccoli and air fryer roast potatoes",
+  "base": "traybake",
+  "meat": "sausage",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 30,
+  "veg": 2,
+  "batch": false,
+  "ingredients": [
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Broccoli",
+    300,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Potatoes",
+    600,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "steps": [
+   "Par-boil diced potatoes 8 min, drain, air fry at 200C for 20 min.",
+   "Add sausages to the air fryer for the final 15 min, steam broccoli to serve."
+  ]
+ },
+ {
+  "id": "chicken-traybake",
+  "name": "Chicken thigh, broccoli and potato tray bake",
+  "base": "traybake",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 690,
+  "protein": 48,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken thighs",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Potatoes",
+    600,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Broccoli",
+    250,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Smoked paprika",
+    1,
+    "tsp",
+    "Cupboard & Sauces"
+   ]
+  ],
+  "steps": [
+   "Toss chicken, chunky potatoes and carrots in oil and paprika on one tray, roast at 200C for 30 min.",
+   "Add broccoli for the last 12 min."
+  ]
+ },
+ {
+  "id": "creamy-mushroom-chicken-pasta",
+  "name": "Creamy mushroom, chicken and spinach pasta (light cream sauce)",
+  "base": "creamy",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 50,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Mushrooms",
+    250,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Single cream",
+    100,
+    "ml",
+    "Chilled",
+    1
+   ],
+   [
+    "Wholegrain mustard",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Chicken stock cube",
+    1,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Wholewheat pasta",
+    180,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ]
+  ],
+  "sauce_step": "Fry sliced mushrooms, finely diced onion and garlic 8 min, add the stock cube in 150ml water and the mustard, reduce 3 min, then stir in the cream.",
+  "steps": [
+   "Pan fry diced chicken 8-10 min, add the sauce.",
+   "Boil pasta with the peas, drain, mix through with the spinach until wilted."
+  ]
+ },
+ {
+  "id": "pork-peppercorn",
+  "name": "Pork steak with peppercorn sauce, potatoes and broccoli",
+  "base": "creamy",
+  "meat": "pork",
+  "pans": 2,
+  "kcal": 710,
+  "protein": 52,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Pork loin steaks",
+    2,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Potatoes",
+    500,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Broccoli",
+    200,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Black peppercorns",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Beef stock cube",
+    1,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Single cream",
+    150,
+    "ml",
+    "Chilled",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion, add crushed peppercorns, stock cube with 150ml water, simmer, then stir in the cream.",
+  "steps": [
+   "Air fry potato chunks at 200C for 22 min, add pork steaks for the final 10 min.",
+   "Steam broccoli, serve with sauce."
+  ]
+ },
+ {
+  "id": "chicken-stir-fry",
+  "name": "Chicken and veg stir-fry with noodles",
+  "base": "stirfry",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 640,
+  "protein": 46,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken breast",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Stir-fry veg",
+    400,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Wholewheat noodles",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Soy sauce",
+    3,
+    "tbsp",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Sweet chilli sauce",
+    2,
+    "tbsp",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg"
+   ],
+   [
+    "Broccoli",
+    150,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "steps": [
+   "Stir-fry sliced chicken 6 min, add garlic, broccoli and veg 5 min.",
+   "Add soaked noodles, soy and sweet chilli, toss 2 min."
+  ]
+ },
+ {
+  "id": "sticky-mince-bowls",
+  "name": "Sticky mince rice bowls with crunchy veg",
+  "base": "stirfry",
+  "meat": "mince",
+  "pans": 1,
+  "kcal": 680,
+  "protein": 40,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Beef mince",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Soy sauce",
+    3,
+    "tbsp",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Sweet chilli sauce",
+    2,
+    "tbsp",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg"
+   ],
+   [
+    "Stir-fry veg",
+    300,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Cucumber",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Broccoli",
+    200,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "steps": [
+   "Brown the mince in a wok, add garlic, soy and sweet chilli until sticky.",
+   "Stir in veg and chopped broccoli for 4 min, serve over rice with sliced cucumber."
+  ]
+ },
+ {
+  "id": "chicken-fajita-tray",
+  "name": "Chicken fajita tray bake with wraps",
+  "base": "bbq-fajita",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 650,
+  "protein": 48,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken breast",
+    350,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Peppers",
+    2,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Red onion",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Fajita seasoning",
+    1,
+    "pack",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Wholemeal wraps",
+    4,
+    "each",
+    "Bakery"
+   ],
+   [
+    "Kidney beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Cheddar",
+    40,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "steps": [
+   "Toss sliced chicken, peppers and finely diced red onion with seasoning and oil on one tray, roast at 200C for 22 min (or air fry 15 min).",
+   "Warm the beans, fill wraps, sprinkle with cheese."
+  ]
+ },
+ {
+  "id": "sausage-bbq-bean-tray",
+  "name": "Sausage and smoky BBQ bean tray with wedges",
+  "base": "bbq-fajita",
+  "meat": "sausage",
+  "pans": 1,
+  "kcal": 690,
+  "protein": 32,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Cannellini beans",
+    2,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "BBQ sauce",
+    4,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Smoked paprika",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Potatoes",
+    500,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Peppers",
+    1,
+    "each",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Fry finely diced onion 5 min, then stir in BBQ sauce, paprika and 100ml water.",
+  "steps": [
+   "Roast sausages and chopped pepper on a tray at 200C for 15 min, air fry potato wedges alongside for 22 min.",
+   "Add drained beans and sauce to the tray, return 10 min."
+  ]
+ },
+ {
+  "id": "sausage-mash-gravy",
+  "name": "Sausage and mash with onion gravy and peas",
+  "base": "gravy",
+  "meat": "sausage",
+  "pans": 2,
+  "kcal": 760,
+  "protein": 32,
+  "veg": 2,
+  "batch": true,
+  "ingredients": [
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Potatoes",
+    600,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Gravy granules",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Frozen peas",
+    150,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Milk",
+    100,
+    "ml",
+    "Chilled"
+   ],
+   [
+    "Broccoli",
+    150,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Slowly fry finely diced onion 10 min, add gravy granules and 300ml boiling water.",
+  "steps": [
+   "Air fry sausages at 190C for 15-18 min. Boil potatoes, mash with milk.",
+   "Cook peas, carrots and broccoli, serve everything with gravy."
+  ]
+ },
+ {
+  "id": "cottage-pie",
+  "name": "Cottage pie with veg-packed mince",
+  "base": "gravy",
+  "meat": "mince",
+  "pans": 2,
+  "kcal": 700,
+  "protein": 42,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Beef mince",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Gravy granules",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Beef stock cube",
+    1,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Potatoes",
+    600,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Milk",
+    100,
+    "ml",
+    "Chilled"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and carrot, stir in gravy granules and crumbled stock cube with 300ml water.",
+  "steps": [
+   "Brown the mince, add the sauce and peas, simmer 15 min.",
+   "Boil and mash potatoes with milk, spread on top, bake or air fry 15 min at 200C."
+  ]
+ },
+ {
+  "id": "chicken-white-bean-soup",
+  "name": "Chicken and white bean soup with wholemeal bread",
+  "base": "soup",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 540,
+  "protein": 45,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    250,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Cannellini beans",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Chicken stock cube",
+    2,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Wholemeal bread",
+    4,
+    "slice",
+    "Bakery"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion, carrot and garlic, add stock cubes, beans and 900ml water, simmer 15 min.",
+  "steps": [
+   "Add whole chicken breasts, simmer 15 min, shred, return to the pot with spinach.",
+   "Serve with wholemeal bread."
+  ]
+ },
+ {
+  "id": "frozen-pizza",
+  "name": "Frozen pizza with big side salad",
+  "base": "pizza",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 800,
+  "protein": 32,
+  "veg": 1,
+  "batch": false,
+  "ingredients": [
+   [
+    "Frozen pizza",
+    1,
+    "each",
+    "Frozen"
+   ],
+   [
+    "Salad leaves",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Cherry tomatoes",
+    150,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Cucumber",
+    1,
+    "each",
+    "Fruit & Veg"
+   ]
+  ],
+  "steps": [
+   "Cook pizza following the pack, serve with chopped salad."
+  ]
+ },
+ {
+  "id": "sweet-potato-chickpea-soup",
+  "name": "Carrot, potato and chickpea soup with spinach and wholemeal bread",
+  "base": "soup",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 540,
+  "protein": 20,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Potatoes",
+    400,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Chickpeas",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Vegetable stock cube",
+    2,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Ground cumin",
+    1,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Wholemeal bread",
+    4,
+    "slice",
+    "Bakery"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add cubed potato, carrot, cumin, stock cubes and 1 litre water, simmer 20 min, add chickpeas, blitz half.",
+  "steps": [
+   "Stir through the spinach until wilted and serve with wholemeal bread."
+  ]
+ },
+ {
+  "id": "broccoli-potato-bean-soup",
+  "name": "Broccoli, spinach and white bean soup with wholemeal bread",
+  "base": "soup",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 520,
+  "protein": 24,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Broccoli",
+    400,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Potatoes",
+    300,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Cannellini beans",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Vegetable stock cube",
+    2,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Wholemeal bread",
+    4,
+    "slice",
+    "Bakery"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add cubed potato, stock cubes and 900ml water, simmer 10 min, add broccoli, beans and spinach for 8 min, blitz half.",
+  "steps": [
+   "Serve with wholemeal bread."
+  ]
+ },
+ {
+  "id": "chicken-satay-noodles-with-veg",
+  "name": "Chicken satay noodles with veg",
+  "base": "satay",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 690,
+  "protein": 48,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken breast",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Peanut butter",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Soy sauce",
+    2,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Sweet chilli sauce",
+    1,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Stir-fry veg",
+    400,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Wholewheat noodles",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "steps": [
+   "Stir-fry sliced chicken 6 min, add veg 4 min.",
+   "Whisk peanut butter, soy, sweet chilli and 100ml hot water, toss with noodles and chicken."
+  ]
+ },
+ {
+  "id": "chicken-broccoli-and-spinach-pesto-gnocc",
+  "name": "Chicken, broccoli and spinach pesto gnocchi",
+  "base": "pesto",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 690,
+  "protein": 48,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken breast",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Gnocchi",
+    500,
+    "g",
+    "Chilled"
+   ],
+   [
+    "Green pesto",
+    4,
+    "tbsp",
+    "Tins & Jars"
+   ],
+   [
+    "Broccoli",
+    200,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Parmesan",
+    20,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "steps": [
+   "Pan fry diced chicken 8-10 min, remove.",
+   "Fry gnocchi until golden, add broccoli florets and 4 tbsp water, cover 4 min.",
+   "Return chicken, stir in pesto and spinach, top with parmesan."
+  ]
+ },
+ {
+  "id": "mince-burrito-bowls-with-rice-and-beans",
+  "name": "Mince burrito bowls with rice and beans",
+  "base": "bbq-fajita",
+  "meat": "mince",
+  "pans": 1,
+  "kcal": 720,
+  "protein": 42,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Beef mince",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Fajita seasoning",
+    1,
+    "pack",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Kidney beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Sweetcorn",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Peppers",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Cheddar",
+    40,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "steps": [
+   "Brown mince with diced pepper and seasoning, add drained beans and sweetcorn.",
+   "Serve over rice with cheese."
+  ]
+ },
+ {
+  "id": "sausage-and-butter-bean-casserole-with-s",
+  "name": "Sausage and butter bean casserole with spinach",
+  "base": "gravy",
+  "meat": "sausage",
+  "pans": 1,
+  "kcal": 710,
+  "protein": 34,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Sausages",
+    6,
+    "each",
+    "Meat & Poultry"
+   ],
+   [
+    "Butter beans",
+    2,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Carrots",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Gravy granules",
+    3,
+    "tbsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Beef stock cube",
+    1,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and grated carrot, add gravy granules, stock cube and 400ml water.",
+  "steps": [
+   "Brown sliced sausages in the pan, add sauce and drained butter beans, simmer 15 min, stir in spinach."
+  ]
+ },
+ {
+  "id": "mild-chicken-korma-with-rice",
+  "name": "Mild chicken korma with rice",
+  "base": "curry",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 720,
+  "protein": 50,
+  "veg": 1,
+  "batch": true,
+  "ingredients": [
+   [
+    "Chicken breast",
+    350,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Korma paste",
+    3,
+    "tbsp",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Coconut milk",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "sauce_step": "Fry finely diced onion 6 min, add korma paste then coconut milk, simmer 10 min.",
+  "steps": [
+   "Add diced chicken, simmer 12 min, stir in peas.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "leek-potato-and-white-bean-soup-with-che",
+  "name": "Leek, potato and white bean soup with cheesy toast",
+  "base": "soup",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 560,
+  "protein": 22,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Leeks",
+    2,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Potatoes",
+    400,
+    "g",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Cannellini beans",
+    1,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Vegetable stock cube",
+    2,
+    "each",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Wholemeal bread",
+    4,
+    "slice",
+    "Bakery"
+   ],
+   [
+    "Cheddar",
+    60,
+    "g",
+    "Chilled"
+   ]
+  ],
+  "sauce_step": "Soften sliced leeks, add cubed potatoes, beans, stock cubes and 900ml water, simmer 20 min, blitz half.",
+  "steps": [
+   "Top toast with cheese and grill or air fry, serve with the soup."
+  ]
+ },
+ {
+  "id": "sweet-and-sour-pork-stir-fry-with-rice",
+  "name": "Sweet and sour pork stir-fry with rice",
+  "base": "stirfry",
+  "meat": "pork",
+  "pans": 1,
+  "kcal": 680,
+  "protein": 42,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Pork stir-fry strips",
+    300,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Sweet and sour sauce",
+    1,
+    "jar",
+    "Tins & Jars"
+   ],
+   [
+    "Stir-fry veg",
+    400,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "steps": [
+   "Stir-fry pork 6 min, add veg 4 min, add sauce and warm through.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "three-bean-veggie-chilli-with-rice",
+  "name": "Three-bean veggie chilli with rice",
+  "base": "tomato",
+  "meat": "none",
+  "pans": 1,
+  "kcal": 600,
+  "protein": 28,
+  "veg": 3,
+  "batch": true,
+  "ingredients": [
+   [
+    "Kidney beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Black beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Butter beans",
+    1,
+    "tin",
+    "Tins & Jars"
+   ],
+   [
+    "Chopped tomatoes",
+    2,
+    "tin",
+    "Tins & Jars",
+    1
+   ],
+   [
+    "Onion",
+    1,
+    "each",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Garlic",
+    2,
+    "clove",
+    "Fruit & Veg",
+    1
+   ],
+   [
+    "Chilli powder",
+    2,
+    "tsp",
+    "Cupboard & Sauces",
+    1
+   ],
+   [
+    "Peppers",
+    1,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Basmati rice",
+    150,
+    "g",
+    "Pasta, Rice & Grains"
+   ]
+  ],
+  "sauce_step": "Soften finely diced onion and garlic, add chilli powder and tomatoes.",
+  "steps": [
+   "Add diced pepper and drained beans, simmer 25 min.",
+   "Cook rice and serve."
+  ]
+ },
+ {
+  "id": "chicken-potato-and-pepper-tray-bake",
+  "name": "Chicken, potato and pepper tray bake",
+  "base": "traybake",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 660,
+  "protein": 46,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken thighs",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Potatoes",
+    500,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Peppers",
+    2,
+    "each",
+    "Fruit & Veg"
+   ],
+   [
+    "Smoked paprika",
+    1,
+    "tsp",
+    "Cupboard & Sauces"
+   ]
+  ],
+  "steps": [
+   "Toss everything in oil and paprika on one tray, roast at 200C for 35 min."
+  ]
+ },
+ {
+  "id": "one-pan-smoky-chicken-broccoli-and-spina",
+  "name": "One-pan smoky chicken, broccoli and spinach rice",
+  "base": "pilaf",
+  "meat": "chicken",
+  "pans": 1,
+  "kcal": 700,
+  "protein": 46,
+  "veg": 3,
+  "batch": false,
+  "ingredients": [
+   [
+    "Chicken thighs",
+    400,
+    "g",
+    "Meat & Poultry"
+   ],
+   [
+    "Basmati rice",
+    200,
+    "g",
+    "Pasta, Rice & Grains"
+   ],
+   [
+    "Chicken stock cube",
+    1,
+    "each",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Smoked paprika",
+    2,
+    "tsp",
+    "Cupboard & Sauces"
+   ],
+   [
+    "Broccoli",
+    250,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Baby spinach",
+    100,
+    "g",
+    "Fruit & Veg"
+   ],
+   [
+    "Frozen peas",
+    100,
+    "g",
+    "Frozen"
+   ]
+  ],
+  "steps": [
+   "Brown diced chicken with the paprika in a wide pan.",
+   "Add rice, stock cube and 450ml water, cover and simmer 10 min; add broccoli and peas, cook 8 more min, stir in spinach."
+  ]
+ }
+];
+  const DINNERS = 6, MAX_PER_BASE = 2, MAX_PER_MEAT = 2, MAX_PIZZA = 1, BATCH_FROM = 2;
+  const SPLIT = { he: 0.6, she: 0.4 };
+  const FAVOURITES = ["Baby spinach", "Broccoli"];
+  const BANNED = ["lamb", "mutton", "fish", "salmon", "tuna", "cod", "haddock", "prawn", "anchov", "bacon",
+    "lardon", "lentil", "cream cheese", "boiled egg", "fried egg", "scrambled"];
+  const AISLES = ["Fruit & Veg", "Meat & Poultry", "Chilled", "Frozen", "Bakery", "Pasta, Rice & Grains", "Tins & Jars", "Cupboard & Sauces"];
+  const BASE_LABEL = { tomato: "tomato sauce", curry: "curry sauce", katsu: "katsu sauce", creamy: "creamy sauce", gravy: "gravy",
+    soup: "soup", "bbq-fajita": "BBQ/fajita sauce", pesto: "pesto", stirfry: "stir-fry sauce", traybake: "tray bake",
+    pizza: "pizza", satay: "satay sauce", pilaf: "one-pan rice" };
+  const PLURAL = { tin: "tins", pack: "packs", clove: "cloves", jar: "jars", slice: "slices" };
+  const CHOICES = ["chicken", "sausage", "mince", "pork"];
+  const KEY = "dinner-week-v1";
+  const label = (b) => BASE_LABEL[b] || b;
+
+  const isBanned = (r) => {
+    const t = (r.ingredients.map((i) => i[0]).join(" ") + " " + r.name).toLowerCase();
+    return BANNED.some((b) => t.includes(b));
+  };
+  const RECIPES = RECIPES_ALL.filter((r) => !isBanned(r));
+  const byId = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
+
+  // ---- rules ----
+  function count(a) { const c = {}; a.forEach((x) => (c[x] = (c[x] || 0) + 1)); return c; }
+  function brokenRule(meals) {
+    if (meals.length > DINNERS) return "too many dinners";
+    if (new Set(meals.map((m) => m.id)).size !== meals.length) return "the same recipe twice";
+    for (const [b, n] of Object.entries(count(meals.map((m) => m.base)))) {
+      if (b === "pizza" && n > MAX_PIZZA) return `more than ${MAX_PIZZA} pizza night`;
+      if (n > MAX_PER_BASE) return `more than ${MAX_PER_BASE} dinners using the ${label(b)} base`;
+    }
+    for (const [mt, n] of Object.entries(count(meals.filter((m) => m.meat !== "none").map((m) => m.meat))))
+      if (n > MAX_PER_MEAT) return `more than ${MAX_PER_MEAT} dinners with ${mt}`;
+    return null;
+  }
+  function score(r, cheap, avoid) {
+    let s = Math.random();
+    if (cheap.includes(r.meat)) s += 4; else if (r.meat === "none") s += 0.5;
+    if (r.pans === 1) s += 1;
+    s += 0.3 * (r.veg || 0) + (r.weight || 1) - 1;
+    s += 0.4 * r.ingredients.filter((i) => FAVOURITES.includes(i[0])).length;
+    if (avoid.includes(r.id)) s -= 1.5;
+    return s;
+  }
+  function buildPlan(cheap, avoid) {
+    const ranked = RECIPES.map((r) => [score(r, cheap, avoid), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    const meals = [];
+    for (const r of ranked) { if (meals.length === DINNERS) break; if (!brokenRule([...meals, r])) meals.push(r); }
+    return meals;
+  }
+
+  // ---- storage ----
+  function save(meals, cheap, last) { try { localStorage.setItem(KEY, JSON.stringify({ meals: meals.map((m) => m.id), cheap, last: last || [] })); } catch {} }
+  function load() {
+    try {
+      const st = JSON.parse(localStorage.getItem(KEY));
+      const meals = st.meals.map((i) => byId[i]);
+      if (meals.length && meals.every(Boolean)) return { meals, cheap: st.cheap || [], last: st.last || [] };
+    } catch {}
+    return null;
+  }
+
+  // ---- list building ----
+  const num = (q) => (Math.abs(q - Math.round(q)) < 1e-9 ? Math.round(q) : Math.round(q * 10) / 10);
+  function fmt([item, q, u]) {
+    q = num(q);
+    if (u === "g") return q >= 1000 ? `${q / 1000}kg ${item}` : `${q}g ${item}`;
+    if (u === "ml") return `${q}ml ${item}`;
+    if (u === "tbsp" || u === "tsp") return `${q} ${u} ${item}`;
+    if (u === "each") return `${q} x ${item}`;
+    return `${q} ${q !== 1 ? PLURAL[u] || u : u} ${item}`;
+  }
+  function shopping(meals) {
+    const tot = {}, aisle = {};
+    for (const m of meals) for (const [item, q, u, a] of m.ingredients) { const k = item + "|" + u; tot[k] = (tot[k] || 0) + q; aisle[k] = a; }
+    const g = {};
+    for (const k of Object.keys(tot)) { const [item, u] = k.split("|"); (g[aisle[k]] = g[aisle[k]] || []).push([item, tot[k], u]); }
+    const order = [...AISLES, ...Object.keys(g).filter((a) => !AISLES.includes(a))];
+    return order.filter((a) => g[a]).map((a) => ({ aisle: a, items: g[a].sort((x, y) => x[0].localeCompare(y[0])).map(fmt) }));
+  }
+  function batches(meals) {
+    const groups = {};
+    meals.forEach((m, i) => { if (m.batch && m.sauce_step) (groups[m.base] = groups[m.base] || []).push(i); });
+    const out = {};
+    for (const [base, idxs] of Object.entries(groups)) {
+      if (idxs.length < BATCH_FROM) continue;
+      const tot = {};
+      for (const i of idxs) for (const ing of meals[i].ingredients) if (ing[4]) { const k = ing[0] + "|" + ing[2]; tot[k] = (tot[k] || 0) + ing[1]; }
+      out[base] = { meals: idxs, ingredients: Object.entries(tot).map(([k, q]) => { const [i, u] = k.split("|"); return [i, q, u]; }).sort((a, b) => a[0].localeCompare(b[0])) };
+    }
+    return out;
+  }
+  const roundTo = (n, s) => Math.round(n / s) * s;
+
+  function view() {
+    const st = load();
+    if (!st) return { meals: [], cheap: [], choices: CHOICES, split: SPLIT, batches: [], shopping: [] };
+    const { meals, cheap } = st, bt = batches(meals);
+    return {
+      choices: CHOICES, cheap, split: SPLIT,
+      meals: meals.map((m, i) => ({
+        slot: i + 1, id: m.id, name: m.name, base: label(m.base), meat: m.meat, pans: m.pans,
+        him: { kcal: roundTo(m.kcal * 2 * SPLIT.he, 10), protein: Math.round(m.protein * 2 * SPLIT.he) },
+        her: { kcal: roundTo(m.kcal * 2 * SPLIT.she, 10), protein: Math.round(m.protein * 2 * SPLIT.she) },
+        batched: !!(m.sauce_step && bt[m.base]),
+        sauce: m.sauce_step ? (bt[m.base] ? `Use your big batch of ${label(m.base)} (made earlier).` : `Sauce: ${m.sauce_step}`) : null,
+        steps: m.steps,
+      })),
+      batches: Object.entries(bt).map(([base, b]) => ({ sauce: label(base), meals: b.meals.map((i) => i + 1), ingredients: b.ingredients.map(fmt) })),
+      shopping: shopping(meals),
+    };
+  }
+
+  // ---- the "API" the page talks to ----
+  window.localApi = async function (path, body) {
+    if (path === "/api/state") return view();
+    if (path.startsWith("/api/options")) {
+      const slot = Number(new URL(path, "http://x").searchParams.get("slot"));
+      const st = load(); const i = slot - 1;
+      const rest = st.meals.filter((_, j) => j !== i), used = new Set(st.meals.map((m) => m.id));
+      return RECIPES.filter((r) => !used.has(r.id) && !brokenRule([...rest, r])).map((r) => ({ id: r.id, name: r.name })).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (path === "/api/plan") {
+      const cheap = (body.meat || []).filter((m) => CHOICES.includes(m));
+      const prev = load();
+      const meals = buildPlan(cheap, prev ? prev.meals.map((m) => m.id) : []);
+      if (meals.length < DINNERS) throw new Error("Couldn't build a full week with those rules.");
+      save(meals, cheap, prev ? prev.meals.map((m) => m.id) : []);
+      return view();
+    }
+    if (path === "/api/swap") {
+      const st = load(); const i = body.slot - 1;
+      if (!st || !st.meals[i]) throw new Error("Pick a meal from 1 to 6.");
+      const rest = st.meals.filter((_, j) => j !== i); let nw;
+      if (body.to) {
+        nw = byId[body.to];
+        if (!nw) throw new Error("Unknown recipe.");
+        const why = brokenRule([...rest, nw]);
+        if (why) throw new Error(`Can't use that one: it would mean ${why}.`);
+      } else {
+        const used = new Set(st.meals.map((m) => m.id));
+        const pool = RECIPES.filter((r) => !used.has(r.id) && !brokenRule([...rest, r]))
+          .map((r) => [score(r, st.cheap, st.last), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+        if (!pool.length) throw new Error("No other recipe fits the rules for that slot.");
+        const top = pool.slice(0, 3); nw = top[Math.floor(Math.random() * top.length)];
+      }
+      st.meals[i] = nw; save(st.meals, st.cheap, st.last);
+      return view();
+    }
+    throw new Error("Not available");
+  };
+
+  // ---- sharing ----
+  function plainText() {
+    const v = view(); const L = ["OUR DINNERS THIS WEEK", ""];
+    v.meals.forEach((m) => L.push(`${m.slot}. ${m.name}`));
+    L.push("", "SHOPPING LIST");
+    v.shopping.forEach((a) => { L.push("", a.aisle.toUpperCase()); a.items.forEach((i) => L.push("- " + i)); });
+    v.batches.forEach((b) => L.push("", `Batch cook: one big batch of ${b.sauce} for meals ${b.meals.join(" and ")}.`));
+    return L.join("\n");
+  }
+  function weekLink() {
+    const st = load(); if (!st) return "";
+    return location.origin + location.pathname + "?w=" + st.meals.map((m) => m.id).join(",") + "&m=" + st.cheap.join(",");
+  }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
+  window.shareWeek = async function () {
+    const msg = document.getElementById("emailMsg"), link = weekLink();
+    if (!link) { msg.textContent = "Make a week first."; return; }
+    const text = plainText() + "\n\nOpen this week in the app: " + link;
+    try { if (navigator.share) { await navigator.share({ title: "Our dinner plan", text }); msg.textContent = ""; return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    msg.textContent = (await copy(text)) ? "Copied the plan, list and link. Paste it into a message." : "Couldn't copy. Long-press the link text instead: " + link;
+  };
+  window.copyList = async function () {
+    const msg = document.getElementById("emailMsg");
+    msg.textContent = (await copy(plainText())) ? "Copied the shopping list." : "Couldn't copy on this browser.";
+  };
+
+  // ---- open a shared week link (?w=id,id,...) ----
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get("w")) {
+      const meals = p.get("w").split(",").map((i) => byId[i]);
+      if (meals.length === DINNERS && meals.every(Boolean)) {
+        const prev = load();
+        save(meals, (p.get("m") || "").split(",").filter((m) => CHOICES.includes(m)), prev ? prev.meals.map((m) => m.id) : []);
+      }
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch {}
+})();
+
+</script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -97,7 +2591,8 @@ const el = (tag, props = {}, ...kids) => {
 const selected = new Set();
 let state = null;
 
-async function api(path, body) {
+async function api(path, body) { return window.localApi(path, body); }
+async function unusedServerApi(path, body) {
   const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Planner": "1" }, body: JSON.stringify(body) };
   const res = await fetch(path, opt);
   const data = await res.json();
@@ -184,8 +2679,8 @@ async function email(dryRun) {
   try { say("emailMsg", (await api("/api/email", { dryRun })).message); }
   catch (e) { say("emailMsg", e.message, true); }
 }
-$("emailBtn").onclick = () => email(false);
-$("previewBtn").onclick = () => email(true);
+$("shareBtn").onclick = () => window.shareWeek();
+$("copyBtn").onclick = () => window.copyList();
 $("printBtn").onclick = () => window.print();
 
 api("/api/state").then(render).catch(() => {});
