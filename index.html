@@ -66,6 +66,8 @@
   <section class="panel noprint" aria-labelledby="cheapH">
     <strong id="cheapH">What meat is cheap this week?</strong>
     <div class="chips" id="chips" role="group" aria-label="Cheap meats"></div>
+    <strong id="freezerH">What meat is already in the freezer?</strong>
+    <div class="chips" id="freezerChips" role="group" aria-label="Meat already in the freezer"></div>
     <button class="primary" id="makeBtn">Make my week</button>
     <div class="msg" id="planMsg" role="status"></div>
   </section>
@@ -3193,6 +3195,8 @@
   const BASE_LABEL = { tomato: "tomato sauce", curry: "curry sauce", katsu: "katsu sauce", creamy: "creamy sauce", gravy: "gravy",
     soup: "soup", "bbq-fajita": "BBQ/fajita sauce", pesto: "pesto", stirfry: "stir-fry sauce", traybake: "tray bake",
     pizza: "pizza", satay: "satay sauce", pilaf: "one-pan rice" };
+  const MEAT_OF = { "Beef mince": "mince", Sausages: "sausage", "Chicken breast": "chicken", "Chicken thighs": "chicken", "Chicken goujons": "nuggets", "Chicken nuggets": "nuggets", "Pork loin steaks": "pork", "Pork stir-fry strips": "pork" };
+  const FREEZER_AISLE = "From your freezer (check you have enough)";
   const PLURAL = { tin: "tins", pack: "packs", clove: "cloves", jar: "jars", slice: "slices" };
   const CHOICES = ["chicken", "nuggets", "sausage", "mince", "pork"];
   const KEY = "dinner-week-v1";
@@ -3218,29 +3222,30 @@
       if (n > MAX_PER_MEAT) return `more than ${MAX_PER_MEAT} dinners with ${mt}`;
     return null;
   }
-  function score(r, cheap, avoid) {
+  function score(r, cheap, avoid, freezer = []) {
     let s = Math.random();
     if (r.cut ? cheap.includes(r.cut) : cheap.includes(r.meat)) s += 4; else if (r.meat === "none") s += 0.5;
+    if (r.cut ? freezer.includes(r.cut) : freezer.includes(r.meat)) s += 5;
     if (r.pans === 1) s += 1;
     s += 0.3 * (r.veg || 0) + (r.weight || 1) - 1;
     s += 0.4 * r.ingredients.filter((i) => FAVOURITES.includes(i[0])).length;
     if (avoid.includes(r.id)) s -= 1.5;
     return s;
   }
-  function buildPlan(cheap, avoid) {
-    const ranked = RECIPES.map((r) => [score(r, cheap, avoid), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+  function buildPlan(cheap, avoid, freezer = []) {
+    const ranked = RECIPES.map((r) => [score(r, cheap, avoid, freezer), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
     const meals = [];
     for (const r of ranked) { if (meals.length === DINNERS) break; if (!brokenRule([...meals, r])) meals.push(r); }
     return meals;
   }
 
   // ---- storage ----
-  function save(meals, cheap, last) { try { localStorage.setItem(KEY, JSON.stringify({ meals: meals.map((m) => m.id), cheap, last: last || [] })); } catch {} }
+  function save(meals, cheap, last, freezer) { try { localStorage.setItem(KEY, JSON.stringify({ meals: meals.map((m) => m.id), cheap, freezer: freezer || [], last: last || [] })); } catch {} }
   function load() {
     try {
       const st = JSON.parse(localStorage.getItem(KEY));
       const meals = st.meals.map((i) => byId[i]);
-      if (meals.length && meals.every(Boolean)) return { meals, cheap: st.cheap || [], last: st.last || [] };
+      if (meals.length && meals.every(Boolean)) return { meals, cheap: st.cheap || [], freezer: st.freezer || [], last: st.last || [] };
     } catch {}
     return null;
   }
@@ -3255,12 +3260,12 @@
     if (u === "each") return `${q} x ${item}`;
     return `${q} ${q !== 1 ? PLURAL[u] || u : u} ${item}`;
   }
-  function shopping(meals) {
+  function shopping(meals, freezer = []) {
     const tot = {}, aisle = {};
-    for (const m of meals) for (const [item, q, u, a] of m.ingredients) { const k = item + "|" + u; tot[k] = (tot[k] || 0) + q; aisle[k] = a; }
+    for (const m of meals) for (const [item, q, u, a] of m.ingredients) { const k = item + "|" + u; tot[k] = (tot[k] || 0) + q; aisle[k] = freezer.includes(MEAT_OF[item]) ? FREEZER_AISLE : a; }
     const g = {};
     for (const k of Object.keys(tot)) { const [item, u] = k.split("|"); (g[aisle[k]] = g[aisle[k]] || []).push([item, tot[k], u]); }
-    const order = [...AISLES, ...Object.keys(g).filter((a) => !AISLES.includes(a))];
+    const order = [FREEZER_AISLE, ...AISLES, ...Object.keys(g).filter((a) => !AISLES.includes(a))];
     return order.filter((a) => g[a]).map((a) => ({ aisle: a, items: g[a].sort((x, y) => x[0].localeCompare(y[0])).map(fmt) }));
   }
   function batches(meals) {
@@ -3279,10 +3284,10 @@
 
   function view() {
     const st = load();
-    if (!st) return { meals: [], cheap: [], choices: CHOICES, split: SPLIT, batches: [], shopping: [] };
+    if (!st) return { meals: [], cheap: [], freezer: [], choices: CHOICES, split: SPLIT, batches: [], shopping: [] };
     const { meals, cheap } = st, bt = batches(meals);
     return {
-      choices: CHOICES, cheap, split: SPLIT,
+      choices: CHOICES, cheap, freezer: st.freezer, split: SPLIT,
       meals: meals.map((m, i) => ({
         slot: i + 1, id: m.id, name: m.name, base: label(m.base), meat: m.meat, pans: m.pans,
         him: { kcal: roundTo(m.kcal * 2 * SPLIT.he, 10), protein: Math.round(m.protein * 2 * SPLIT.he) },
@@ -3293,7 +3298,7 @@
         steps: m.steps,
       })),
       batches: Object.entries(bt).map(([base, b]) => ({ sauce: label(base), meals: b.meals.map((i) => i + 1), ingredients: b.ingredients.map(fmt), method: meals[b.meals[0]].sauce, note: `Follow the method from meal ${b.meals[0] + 1}. If the other meals list extra flavourings or ingredients in their sauce, add them too.` })),
-      shopping: shopping(meals),
+      shopping: shopping(meals, st.freezer),
     };
   }
 
@@ -3308,10 +3313,11 @@
     }
     if (path === "/api/plan") {
       const cheap = (body.meat || []).filter((m) => CHOICES.includes(m));
+      const freezer = (body.freezer || []).filter((m) => CHOICES.includes(m));
       const prev = load();
-      const meals = buildPlan(cheap, prev ? prev.meals.map((m) => m.id) : []);
+      const meals = buildPlan(cheap, prev ? prev.meals.map((m) => m.id) : [], freezer);
       if (meals.length < DINNERS) throw new Error("Couldn't build a full week with those rules.");
-      save(meals, cheap, prev ? prev.meals.map((m) => m.id) : []);
+      save(meals, cheap, prev ? prev.meals.map((m) => m.id) : [], freezer);
       return view();
     }
     if (path === "/api/swap") {
@@ -3326,11 +3332,11 @@
       } else {
         const used = new Set(st.meals.map((m) => m.id));
         const pool = RECIPES.filter((r) => !used.has(r.id) && !brokenRule([...rest, r]))
-          .map((r) => [score(r, st.cheap, st.last), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+          .map((r) => [score(r, st.cheap, st.last, st.freezer), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
         if (!pool.length) throw new Error("No other recipe fits the rules for that slot.");
         const top = pool.slice(0, 3); nw = top[Math.floor(Math.random() * top.length)];
       }
-      st.meals[i] = nw; save(st.meals, st.cheap, st.last);
+      st.meals[i] = nw; save(st.meals, st.cheap, st.last, st.freezer);
       return view();
     }
     throw new Error("Not available");
@@ -3347,7 +3353,7 @@
   }
   function weekLink() {
     const st = load(); if (!st) return "";
-    return location.origin + location.pathname + "?w=" + st.meals.map((m) => m.id).join(",") + "&m=" + st.cheap.join(",");
+    return location.origin + location.pathname + "?w=" + st.meals.map((m) => m.id).join(",") + "&m=" + st.cheap.join(",") + "&f=" + (st.freezer || []).join(",");
   }
   async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
   window.shareWeek = async function () {
@@ -3369,7 +3375,7 @@
       const meals = p.get("w").split(",").map((i) => byId[i]);
       if (meals.length === DINNERS && meals.every(Boolean)) {
         const prev = load();
-        save(meals, (p.get("m") || "").split(",").filter((m) => CHOICES.includes(m)), prev ? prev.meals.map((m) => m.id) : []);
+        save(meals, (p.get("m") || "").split(",").filter((m) => CHOICES.includes(m)), prev ? prev.meals.map((m) => m.id) : [], (p.get("f") || "").split(",").filter((m) => CHOICES.includes(m)));
       }
       history.replaceState(null, "", location.pathname);
     }
@@ -3385,6 +3391,7 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 const selected = new Set();
+const freezerSel = new Set();
 let state = null;
 
 async function api(path, body) { return window.localApi(path, body); }
@@ -3397,8 +3404,8 @@ async function unusedServerApi(path, body) {
 }
 function say(id, text, isErr) { const m = $(id); m.textContent = text || ""; m.className = "msg" + (isErr ? " err" : ""); }
 
-function renderChips(choices, cheap) {
-  const box = $("chips"); box.replaceChildren();
+function renderChips(boxId, selected, choices, cheap) {
+  const box = $(boxId); box.replaceChildren();
   cheap.forEach((c) => selected.add(c));
   for (const c of choices) {
     const b = el("button", { className: "chip", type: "button", textContent: c === "nuggets" ? "nuggets / goujons" : c });
@@ -3410,7 +3417,7 @@ function renderChips(choices, cheap) {
 
 function render(s) {
   state = s;
-  if (!$("chips").children.length) renderChips(s.choices, s.cheap || []);
+  if (!$("chips").children.length) { renderChips("chips", selected, s.choices, s.cheap || []); renderChips("freezerChips", freezerSel, s.choices, s.freezer || []); }
   $("results").hidden = !s.meals.length;
   if (!s.meals.length) return;
   $("splitNote").textContent = `Serve him (marathon runner) about ${Math.round(s.split.he * 100)}% and her about ${Math.round(s.split.she * 100)}%. Calories and protein are rough estimates. Onion is always finely diced.`;
@@ -3479,7 +3486,7 @@ async function swap(slot, to) {
 
 $("makeBtn").onclick = async () => {
   $("makeBtn").disabled = true; say("planMsg", "");
-  try { render(await api("/api/plan", { meat: [...selected] })); say("planMsg", "Done. Scroll down for the plan and list."); }
+  try { render(await api("/api/plan", { meat: [...selected], freezer: [...freezerSel] })); say("planMsg", "Done. Scroll down for the plan and list."); }
   catch (e) { say("planMsg", e.message, true); }
   $("makeBtn").disabled = false;
 };
